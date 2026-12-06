@@ -142,10 +142,13 @@ Data: The tornado dataset is from [NOAA's Storm Prediction Center Severe Weather
 It may seem limiting to only be able to subtotal on column values, but in practice it's quite flexible. The flexibility comes from using map functions to produce new columns on the fly, and then using those columns to compute the summaries. For example, you might calculate average salary for subgroups based on years of employment, as in the code below:
 
 ```java
-t.summarize(salary, mean).by(yearsOfEmployment.bin(20));
+double binWidth = 5.0;
+IntColumn employmentBin =
+    yearsOfEmployment.divide(binWidth).round().multiply(binWidth).asIntColumn();
+Table avgSalaryByBin = t.summarize(salary, mean).by(employmentBin);
 ```
 
-This code assigns rows to one of 20 bins, based on one numeric column (*yearsOfEmployment*) and returns the average per bin of another (*salary*). The approach can be used with any kind of column or map function, but it is especially useful when working with dates and times. 
+This code assigns each row to a fixed-width employment bin and returns the average salary per bin. `bin(20)` should not be used as the grouping column here: it returns the number of rows in each histogram bin, rather than one bin key per input row. The example instead calculates a rounded bin key for each row and converts it to an `IntColumn`, which can be passed to `by()`. The approach can be used with other numeric columns and map functions, and it is especially useful when working with dates and times.
 
 ### Grouping on standard time units (month, year, hour, etc.)
 
