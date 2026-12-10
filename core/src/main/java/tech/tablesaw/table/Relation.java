@@ -22,6 +22,7 @@ import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 import tech.tablesaw.api.BooleanColumn;
 import tech.tablesaw.api.CategoricalColumn;
@@ -695,7 +696,7 @@ public abstract class Relation implements Iterable<Row> {
 
   /** Returns true if a column with the given name is in this Relation */
   public boolean containsColumn(String columnName) {
-    String lowerCase = columnName.toLowerCase();
-    return columnNames().stream().anyMatch(e -> e.toLowerCase().equals(lowerCase));
+    String lowerCase = columnName.toLowerCase(Locale.ROOT);
+    return columnNames().stream().anyMatch(e -> e.toLowerCase(Locale.ROOT).equals(lowerCase));
   }
 }

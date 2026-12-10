@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -137,7 +138,7 @@ public abstract class FileReader {
     Map<String, Integer> nameCounter = new HashMap<>();
     for (int i = 0; i < headerNames.length; i++) {
       String name = headerNames[i];
-      String lowerCase = name.toLowerCase();
+      String lowerCase = name.toLowerCase(Locale.ROOT);
       Integer count = nameCounter.get(lowerCase);
       if (count == null) {
         nameCounter.put(lowerCase, 1);
