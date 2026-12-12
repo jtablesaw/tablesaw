@@ -32,6 +32,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -595,7 +596,7 @@ public class SawWriter {
       /*overwrite existing file*/
     }
     try (FileOutputStream fOut = new FileOutputStream(metaDataPath.toFile());
-        OutputStreamWriter myOutWriter = new OutputStreamWriter(fOut)) {
+        OutputStreamWriter myOutWriter = new OutputStreamWriter(fOut, StandardCharsets.UTF_8)) {
       String output = metadata.toJson();
       myOutWriter.append(output);
     }

@@ -2,6 +2,7 @@ package tech.tablesaw.io.arrow;
 
 import java.io.*;
 import java.nio.channels.Channels;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.time.*;
 import org.apache.arrow.memory.BufferAllocator;
@@ -61,7 +62,7 @@ public class ArrowReader {
         StringColumn strCol = StringColumn.create(name);
         VarCharVector vcv = (VarCharVector) v;
         for (int i = 0; i < vcv.getValueCount(); i++) {
-          strCol.append(new String(vcv.get(i)));
+          strCol.append(new String(vcv.get(i), StandardCharsets.UTF_8));
         }
         if (!table.containsColumn(name)) {
           table.addColumns(strCol);

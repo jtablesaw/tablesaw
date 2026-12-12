@@ -22,6 +22,7 @@ import com.univocity.parsers.fixed.FixedWidthParser;
 import com.univocity.parsers.fixed.FixedWidthParserSettings;
 import java.io.IOException;
 import java.io.Reader;
+import java.nio.charset.Charset;
 import java.util.Arrays;
 import java.util.Optional;
 import javax.annotation.concurrent.Immutable;
@@ -67,8 +68,9 @@ public class FixedWidthReader extends FileReader implements DataReader<FixedWidt
               || !hasColumnNames)) {
         Reader reader = options.source().createReader(bytesCache);
         if (options.source().file() == null) {
-
-          bytesCache = CharStreams.toString(reader).getBytes();
+          String s = CharStreams.toString(reader);
+          Charset charset = options.source().getCharset();
+          bytesCache = charset != null ? s.getBytes(charset) : s.getBytes();
 
           // create a new reader since we just exhausted the existing one
           reader = options.source().createReader(bytesCache);

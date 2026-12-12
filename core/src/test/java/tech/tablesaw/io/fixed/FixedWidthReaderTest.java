@@ -24,17 +24,20 @@ import static tech.tablesaw.api.ColumnType.STRING;
 
 import com.google.common.collect.ImmutableMap;
 import com.univocity.parsers.fixed.FixedWidthFields;
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.Reader;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Locale;
 import org.junit.jupiter.api.Test;
 import tech.tablesaw.api.ColumnType;
 import tech.tablesaw.api.Table;
+import tech.tablesaw.io.Source;
 
 /** Tests for CSV Reading */
 public class FixedWidthReaderTest {
@@ -42,6 +45,21 @@ public class FixedWidthReaderTest {
   private final FixedWidthFields car_fields_specs = new FixedWidthFields(4, 5, 40, 40, 8);
   private final ColumnType[] car_types = {SHORT, STRING, STRING, STRING, SHORT};
   private final ColumnType[] car_types_with_SKIP = {SHORT, STRING, STRING, SKIP, FLOAT};
+
+  @Test
+  public void testReadsSourceInItsOwnCharset() {
+    byte[] data = "name\ncaf\u00e9\n".getBytes(StandardCharsets.ISO_8859_1);
+    Table table =
+        Table.read()
+            .usingOptions(
+                FixedWidthReadOptions.builder(
+                        new Source(new ByteArrayInputStream(data), StandardCharsets.ISO_8859_1))
+                    .header(true)
+                    .columnSpecs(new FixedWidthFields(4))
+                    .build());
+
+    assertEquals("caf\u00e9", table.getString(0, 0));
+  }
 
   @Test
   public void testWithCarsData() throws Exception {
