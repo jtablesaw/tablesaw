@@ -4,6 +4,7 @@ import static java.lang.Double.NaN;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.fail;
 
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -38,6 +39,16 @@ public class DataFrameWriterTest {
     assertEquals(
         "name" + LINE_END + "caf\u00e9" + LINE_END,
         new String(baos.toByteArray(), StandardCharsets.UTF_8));
+  }
+
+  @Test
+  public void testCsvStreamRoundTripIsUtf8() {
+    Table t = Table.create("t", StringColumn.create("name", new String[] {"caf\u00e9"}));
+    ByteArrayOutputStream baos = new ByteArrayOutputStream();
+    t.write().csv(baos);
+
+    Table result = Table.read().csv(new ByteArrayInputStream(baos.toByteArray()));
+    assertEquals("caf\u00e9", result.getString(0, 0));
   }
 
   @Test
