@@ -315,6 +315,20 @@ public class TableTest {
   }
 
   @Test
+  void duplicateColumnNameRejectedForDottedCapitalI() {
+    // "\u0130D".equalsIgnoreCase("id") is true, but the two fold to different strings in every
+    // locale, so the duplicate guard has to compare the way the name-based accessors do.
+    Table t = Table.create("t", StringColumn.create("\u0130D"));
+    assertTrue(t.containsColumn("id"));
+    assertEquals("\u0130D", t.column("id").name());
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> {
+          t.addColumns(StringColumn.create("id"));
+        });
+  }
+
+  @Test
   void testCountBy() {
     assertEquals(3, bush.countBy("who", "date").columnCount());
   }
