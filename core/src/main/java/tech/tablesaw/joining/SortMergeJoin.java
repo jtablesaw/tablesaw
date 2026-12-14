@@ -146,7 +146,7 @@ class SortMergeJoin implements JoinStrategy {
     for (int position : resultIgnoreColIndexes) {
       String realName = result.column(position).name().replace(PLACEHOLDER_COL_PREFIX, "");
       if (position >= left.columnCount()) {
-        if (result.containsColumn(realName.toLowerCase())) {
+        if (result.containsColumn(realName)) {
           result.column(position).setName(newName(table2Alias, realName));
         } else {
           result.column(position).setName(realName);
@@ -184,14 +184,14 @@ class SortMergeJoin implements JoinStrategy {
       Set<String> table1ColNames =
           Arrays.stream(cols)
               .map(Column::name)
-              .map(String::toLowerCase)
+              .map(n -> n.toLowerCase(Locale.ROOT))
               .limit(table1.columnCount())
               .collect(Collectors.toSet());
 
       String table2Alias = TABLE_ALIAS + joinTableId.incrementAndGet();
       for (int c = table1.columnCount(); c < cols.length; c++) {
         String columnName = cols[c].name();
-        if (table1ColNames.contains(columnName.toLowerCase())) {
+        if (table1ColNames.contains(columnName.toLowerCase(Locale.ROOT))) {
           cols[c].setName(newName(table2Alias, columnName));
         }
       }

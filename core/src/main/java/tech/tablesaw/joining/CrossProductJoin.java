@@ -5,6 +5,7 @@ import com.google.common.primitives.Ints;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
@@ -362,14 +363,14 @@ public class CrossProductJoin implements JoinStrategy {
       Set<String> table1ColNames =
           Arrays.stream(cols)
               .map(Column::name)
-              .map(String::toLowerCase)
+              .map(n -> n.toLowerCase(Locale.ROOT))
               .limit(table1.columnCount())
               .collect(Collectors.toSet());
 
       String table2Alias = TABLE_ALIAS + joinTableId.getAndIncrement();
       for (int c = table1.columnCount(); c < cols.length; c++) {
         String columnName = cols[c].name();
-        if (table1ColNames.contains(columnName.toLowerCase())) {
+        if (table1ColNames.contains(columnName.toLowerCase(Locale.ROOT))) {
           cols[c].setName(newName(table2Alias, columnName));
         }
       }

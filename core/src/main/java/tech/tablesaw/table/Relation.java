@@ -695,7 +695,6 @@ public abstract class Relation implements Iterable<Row> {
 
   /** Returns true if a column with the given name is in this Relation */
   public boolean containsColumn(String columnName) {
-    String lowerCase = columnName.toLowerCase();
-    return columnNames().stream().anyMatch(e -> e.toLowerCase().equals(lowerCase));
+    return columnNames().stream().anyMatch(e -> e.equalsIgnoreCase(columnName));
   }
 }

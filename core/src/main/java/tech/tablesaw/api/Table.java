@@ -278,15 +278,13 @@ public class Table extends Relation implements Iterable<Row> {
   private void validateColumn(final Column<?> newColumn) {
     Preconditions.checkNotNull(
         newColumn, "Attempted to add a null to the columns in table " + name);
-    List<String> stringList = new ArrayList<>();
-    for (String name : columnNames()) {
-      stringList.add(name.toLowerCase());
-    }
-    if (stringList.contains(newColumn.name().toLowerCase())) {
-      String message =
-          String.format(
-              "Cannot add column with duplicate name %s to table %s", newColumn.name(), name);
-      throw new IllegalArgumentException(message);
+    for (String existingName : columnNames()) {
+      if (existingName.equalsIgnoreCase(newColumn.name())) {
+        String message =
+            String.format(
+                "Cannot add column with duplicate name %s to table %s", newColumn.name(), name);
+        throw new IllegalArgumentException(message);
+      }
     }
 
     checkColumnSize(newColumn);

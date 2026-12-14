@@ -32,6 +32,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
@@ -293,6 +294,37 @@ public class TableTest {
         () -> {
           table.doubleColumn("f1").append(23).append(42);
           table.addColumns(StringColumn.create("test", 1));
+        });
+  }
+
+  @Test
+  void duplicateColumnNameRejectedUnderTurkishLocale() {
+    Locale defaultLocale = Locale.getDefault();
+    try {
+      Locale.setDefault(Locale.forLanguageTag("tr-TR"));
+      Table t = Table.create("t", StringColumn.create("ID"));
+      assertTrue(t.containsColumn("id"));
+      assertThrows(
+          IllegalArgumentException.class,
+          () -> {
+            t.addColumns(StringColumn.create("id"));
+          });
+    } finally {
+      Locale.setDefault(defaultLocale);
+    }
+  }
+
+  @Test
+  void duplicateColumnNameRejectedForDottedCapitalI() {
+    // "\u0130D".equalsIgnoreCase("id") is true, but the two fold to different strings in every
+    // locale, so the duplicate guard has to compare the way the name-based accessors do.
+    Table t = Table.create("t", StringColumn.create("\u0130D"));
+    assertTrue(t.containsColumn("id"));
+    assertEquals("\u0130D", t.column("id").name());
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> {
+          t.addColumns(StringColumn.create("id"));
         });
   }
 

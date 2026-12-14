@@ -36,7 +36,7 @@ public class Row implements Iterator<Row> {
     }
 
     T get(String columnName) {
-      T column = columnMap.get(columnName.toLowerCase());
+      T column = columnMap.get(columnName.toLowerCase(Locale.ROOT));
       if (column == null) {
         throwWrongTypeError(columnName);
         throwColumnNotPresentError(columnName);
@@ -45,7 +45,7 @@ public class Row implements Iterator<Row> {
     }
 
     void put(String columnName, T column) {
-      columnMap.put(columnName.toLowerCase(), column);
+      columnMap.put(columnName.toLowerCase(Locale.ROOT), column);
     }
 
     /**
