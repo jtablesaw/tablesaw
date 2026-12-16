@@ -23,6 +23,7 @@ import java.io.StringReader;
 import java.net.URL;
 import java.net.URLConnection;
 import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Optional;
@@ -93,13 +94,18 @@ public class DataFrameReader {
     return pair[0].trim();
   }
 
+  /**
+   * Returns the charset named by the given Content-Type, or UTF-8 when it names none. A connection
+   * is read as a stream, which cannot be sampled for charset detection without consuming it, so the
+   * same default as {@link Source#Source(java.io.InputStream)} is used.
+   */
   private Charset getCharset(String contentType) {
     if (contentType == null) {
-      return Charset.defaultCharset();
+      return StandardCharsets.UTF_8;
     }
     String[] pair = contentType.split(";");
     return pair.length == 1
-        ? Charset.defaultCharset()
+        ? StandardCharsets.UTF_8
         : Charset.forName(pair[1].split("=")[1].trim());
   }
 
