@@ -4,6 +4,7 @@ import static java.lang.Double.NaN;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.fail;
 
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -11,11 +12,13 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import org.junit.jupiter.api.Test;
 import tech.tablesaw.api.DoubleColumn;
+import tech.tablesaw.api.StringColumn;
 import tech.tablesaw.api.Table;
 
 public class DataFrameWriterTest {
@@ -26,6 +29,27 @@ public class DataFrameWriterTest {
   private double[] v2 = {1, 2, NaN};
   private Table table =
       Table.create("t", DoubleColumn.create("v", v1), DoubleColumn.create("v2", v2));
+
+  @Test
+  public void testCsvIsWrittenAsUtf8() {
+    Table t = Table.create("t", StringColumn.create("name", new String[] {"caf\u00e9"}));
+    ByteArrayOutputStream baos = new ByteArrayOutputStream();
+    t.write().csv(baos);
+
+    assertEquals(
+        "name" + LINE_END + "caf\u00e9" + LINE_END,
+        new String(baos.toByteArray(), StandardCharsets.UTF_8));
+  }
+
+  @Test
+  public void testCsvStreamRoundTripIsUtf8() {
+    Table t = Table.create("t", StringColumn.create("name", new String[] {"caf\u00e9"}));
+    ByteArrayOutputStream baos = new ByteArrayOutputStream();
+    t.write().csv(baos);
+
+    Table result = Table.read().csv(new ByteArrayInputStream(baos.toByteArray()));
+    assertEquals("caf\u00e9", result.getString(0, 0));
+  }
 
   @Test
   public void csv() {

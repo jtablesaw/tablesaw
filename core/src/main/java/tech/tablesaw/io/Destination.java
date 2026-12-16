@@ -1,6 +1,7 @@
 package tech.tablesaw.io;
 
 import java.io.*;
+import java.nio.charset.StandardCharsets;
 
 public class Destination {
 
@@ -39,7 +40,7 @@ public class Destination {
       return writer;
     } else {
       assert stream != null;
-      return new OutputStreamWriter(stream);
+      return new OutputStreamWriter(stream, StandardCharsets.UTF_8);
     }
   }
 }

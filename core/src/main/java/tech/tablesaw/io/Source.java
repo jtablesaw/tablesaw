@@ -13,6 +13,7 @@ import java.io.Reader;
 import java.io.StringReader;
 import java.net.URL;
 import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.util.Scanner;
 
 public class Source {
@@ -48,8 +49,13 @@ public class Source {
     this.charset = null;
   }
 
+  /**
+   * Creates a Source that reads the given stream as UTF-8. Unlike a file, a stream cannot be
+   * sampled for charset detection without consuming it, so UTF-8 is assumed. Use {@link
+   * #Source(InputStream, Charset)} for a stream in any other charset.
+   */
   public Source(InputStream inputStream) {
-    this(inputStream, Charset.defaultCharset());
+    this(inputStream, StandardCharsets.UTF_8);
   }
 
   public Source(InputStream inputStream, Charset charset) {

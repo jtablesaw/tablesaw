@@ -84,6 +84,14 @@ class DataFrameReaderTest {
   }
 
   @Test
+  public void readUrlWithoutCharsetInContentTypeIsUtf8() throws Exception {
+    URL url =
+        mockUrlHelper("http://something.other.com/utf8.csv", ImmutableList.of("name", "caf\u00e9"));
+    Table actual = Table.read().url(url);
+    assertEquals("caf\u00e9", actual.getString(0, 0));
+  }
+
+  @Test
   void readInvalidURL() throws MalformedURLException {
     URL url = new URL("ftp://not-a-host/data.csv");
     assertThrows(RuntimeIOException.class, () -> Table.read().url(url));

@@ -16,6 +16,7 @@ package tech.tablesaw.io.string;
 
 import java.io.IOException;
 import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.stream.IntStream;
 import tech.tablesaw.columns.Column;
 import tech.tablesaw.table.Relation;
@@ -147,7 +148,7 @@ public class DataFramePrinter {
         text.append(System.lineSeparator());
         text.append(dataLine);
       }
-      final byte[] bytes = text.toString().getBytes();
+      final byte[] bytes = text.toString().getBytes(StandardCharsets.UTF_8);
       this.stream.write(bytes);
       this.stream.flush();
     } catch (IOException ex) {

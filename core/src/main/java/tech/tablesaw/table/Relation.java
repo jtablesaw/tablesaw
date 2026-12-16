@@ -19,6 +19,7 @@ import static tech.tablesaw.joining.JoinType.FULL_OUTER;
 import it.unimi.dsi.fastutil.ints.IntArrays;
 import it.unimi.dsi.fastutil.ints.IntComparators;
 import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -257,7 +258,7 @@ public abstract class Relation implements Iterable<Row> {
     ByteArrayOutputStream baos = new ByteArrayOutputStream();
     DataFramePrinter printer = new DataFramePrinter(rowLimit, baos);
     printer.print(this);
-    return new String(baos.toByteArray());
+    return new String(baos.toByteArray(), StandardCharsets.UTF_8);
   }
 
   /**
