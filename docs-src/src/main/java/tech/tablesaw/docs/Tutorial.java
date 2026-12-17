@@ -89,9 +89,9 @@ public class Tutorial implements DocsSourceFile {
 
     // @@ filtering
     Table result = tornadoes.where(tornadoes.intColumn("Fatalities").isGreaterThan(0));
-    result = tornadoes.where(result.dateColumn("Date").isInApril());
+    result = result.where(result.dateColumn("Date").isInApril());
     result =
-        tornadoes.where(
+        result.where(
             result
                 .intColumn("Width")
                 .isGreaterThan(300) // 300 yards
@@ -129,7 +129,7 @@ public class Tutorial implements DocsSourceFile {
                 // In July or August
                 t -> t.dateColumn("Date").month().isIn("JULY", "AUGUST"),
                 // In September
-                QuerySupport.or(
+                QuerySupport.and(
                     t -> t.dateColumn("Date").month().isEqualTo("SEPTEMBER"),
                     t -> t.dateColumn("Date").dayOfMonth().isLessThan(22))));
     // @@ all_together_where
@@ -137,6 +137,11 @@ public class Tutorial implements DocsSourceFile {
     // @@ all_together_lag
     summer = summer.sortAscendingOn("Date", "Time");
     summer.addColumns(summer.dateColumn("Date").lag(1));
+
+    // Keep only the gaps within a single summer
+    summer =
+        summer.where(
+            summer.dateColumn("Date").year().isEqualTo(summer.dateColumn("Date lag(1)").year()));
 
     DateColumn summerDate = summer.dateColumn("Date");
     DateColumn laggedDate = summer.dateColumn("Date lag(1)");
