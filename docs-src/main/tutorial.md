@@ -139,7 +139,7 @@ You can write your own methods to filter rows, but it’s easier to use the buil
 @@snip [filtering](./output/tech/tablesaw/docs/Tutorial.txt)
 
 ```
-The last example above returns a table containing only the columns named in *select()* parameters,rather than all the
+The last example above returns a table containing only the columns named in *selectColumns()* parameters,rather than all the
 columns in the original.
 
 ### Totals and sub-totals
@@ -189,12 +189,14 @@ column where every value equals the previous value (the prior row) of the source
 difference in days between the two dates. DateColumn has a method *daysUntil()* that does this. 
 It returns a NumberColumn that we'll call "delta". 
 
+The first tornado of each summer follows the last one of the summer before,
+so we keep only the rows where both dates are in the same year.
+
 ```java
 @@snip [all_together_lag](./src/main/java/tech/tablesaw/docs/Tutorial.java)
 ```
 
-Now we simply calculate the mean of the delta column. Splitting on year keeps us from inadvertently including the time
-between the last tornado of one summer and the first tornado of the next.
+Now we simply calculate the mean of the delta column for each year.
 
 ```java
 @@snip [all_together_summarize](./src/main/java/tech/tablesaw/docs/Tutorial.java)

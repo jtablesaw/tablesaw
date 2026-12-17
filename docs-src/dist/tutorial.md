@@ -169,26 +169,26 @@ You can write your own methods to filter rows, but it’s easier to use the buil
 
 ```java
 Table result = tornadoes.where(tornadoes.intColumn("Fatalities").isGreaterThan(0));
-result = tornadoes.where(result.dateColumn("Date").isInApril());
+result = result.where(result.dateColumn("Date").isInApril());
 result =
-    tornadoes.where(
+    result.where(
         result
             .intColumn("Width")
             .isGreaterThan(300) // 300 yards
             .or(result.doubleColumn("Length").isGreaterThan(10))); // 10 miles
 
-result = result.select("State", "Date");
+result = result.selectColumns("State", "Date");
 
 
 tornadoes_1950-2014.csv 
  State  |     Date     |
 ------------------------
-    MO  |  1950-01-03  |
-    IL  |  1950-01-03  |
-    OH  |  1950-01-03  |
+    OK  |  1950-04-28  |
+    MS  |  1951-04-21  |
+    LA  |  1952-04-04  |
 
 ```
-The last example above returns a table containing only the columns named in *select()* parameters,rather than all the
+The last example above returns a table containing only the columns named in *selectColumns()* parameters,rather than all the
 columns in the original.
 
 ### Totals and sub-totals
@@ -263,7 +263,7 @@ Table summer =
             // In July or August
             t -> t.dateColumn("Date").month().isIn("JULY", "AUGUST"),
             // In September
-            QuerySupport.or(
+            QuerySupport.and(
                 t -> t.dateColumn("Date").month().isEqualTo("SEPTEMBER"),
                 t -> t.dateColumn("Date").dayOfMonth().isLessThan(22))));
 ```
@@ -273,9 +273,17 @@ column where every value equals the previous value (the prior row) of the source
 difference in days between the two dates. DateColumn has a method *daysUntil()* that does this. 
 It returns a NumberColumn that we'll call "delta". 
 
+The first tornado of each summer follows the last one of the summer before,
+so we keep only the rows where both dates are in the same year.
+
 ```java
 summer = summer.sortAscendingOn("Date", "Time");
 summer.addColumns(summer.dateColumn("Date").lag(1));
+
+// Keep only the gaps within a single summer
+summer =
+    summer.where(
+        summer.dateColumn("Date").year().isEqualTo(summer.dateColumn("Date lag(1)").year()));
 
 DateColumn summerDate = summer.dateColumn("Date");
 DateColumn laggedDate = summer.dateColumn("Date lag(1)");
@@ -284,8 +292,7 @@ IntColumn delta = laggedDate.daysUntil(summerDate);
 summer.addColumns(delta);
 ```
 
-Now we simply calculate the mean of the delta column. Splitting on year keeps us from inadvertently including the time
-between the last tornado of one summer and the first tornado of the next.
+Now we simply calculate the mean of the delta column for each year.
 
 ```java
 Table summary = summer.summarize(delta, mean, count).by(summerDate.year());
@@ -297,11 +304,11 @@ Printing summary gives us the answer by year.
                            tornadoes_1950-2014.csv summary                            
  Date year  |  Mean [Date lag(1) - Date[DAYS]]  |  Count [Date lag(1) - Date[DAYS]]  |
 --------------------------------------------------------------------------------------
-      1950  |               2.0555555555555545  |                               162  |
-      1951  |               1.7488584474885829  |                               219  |
-      1952  |               1.8673469387755088  |                               196  |
-      1953  |                0.983870967741935  |                               372  |
-      1954  |               0.8617283950617302  |                               405  |
+      1950  |                1.978260869565217  |                                46  |
+      1951  |               1.1066666666666665  |                                75  |
+      1952  |                            1.375  |                                64  |
+      1953  |                1.213333333333333  |                                75  |
+      1954  |               0.7338709677419352  |                               124  |
 ...
 ```
 
@@ -311,7 +318,7 @@ To get a DOUBLE for the entire period, we can take the average of the annual mea
 summary.nCol(1).mean()
 
 // Average days between tornadoes in the summer:
-0.5931137164104612
+0.46559317224260766
 
 ```
 
