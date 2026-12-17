@@ -273,8 +273,8 @@ column where every value equals the previous value (the prior row) of the source
 difference in days between the two dates. DateColumn has a method *daysUntil()* that does this. 
 It returns a NumberColumn that we'll call "delta". 
 
-The first tornado of each summer follows the last one of the summer before, so we keep only the rows where both dates are
-in the same year.
+The first tornado of each summer follows the last one of the summer before,
+so we keep only the rows where both dates are in the same year.
 
 ```java
 summer = summer.sortAscendingOn("Date", "Time");
