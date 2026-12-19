@@ -42,6 +42,7 @@ import static tech.tablesaw.api.QuerySupport.str;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
 import org.apache.commons.math3.stat.StatUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -158,6 +159,25 @@ class AggregateFunctionsTest {
 
     result = table.summarize("approval", mean, AggregateFunctions.count).by(byColumn);
     assertEquals(13, result.rowCount());
+  }
+
+  @Test
+  void summaryPreservesRequestedColumnAndFunctionOrder() {
+    Table metrics =
+        Table.create(
+            StringColumn.create("id", "123"),
+            DoubleColumn.create("metricf2", 234.0),
+            DoubleColumn.create("metricf1", 123.0));
+    List<String> columns = List.of("metricf1", "metricf2");
+
+    Table grouped = metrics.summarize(columns, sum).by("id");
+    assertEquals(List.of("id", "Sum [metricf1]", "Sum [metricf2]"), grouped.columnNames());
+    assertEquals(123.0, grouped.doubleColumn(1).getDouble(0));
+
+    Table summary = metrics.summarize(columns, sum, mean).apply();
+    assertEquals(
+        List.of("Sum [metricf1]", "Mean [metricf1]", "Sum [metricf2]", "Mean [metricf2]"),
+        summary.columnNames());
   }
 
   @Test
