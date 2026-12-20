@@ -219,6 +219,7 @@ public abstract class FileReader {
     Map<String, AbstractColumnParser<?>> parserMap = getParserMap(options, table);
 
     Random random = new Random(0);
+    long rowsSeen = 0;
     // Add the rows
     for (int rowNumber = options.header() ? 1 : 0;
         (nextLine = reader.parseNext()) != null;
@@ -256,16 +257,30 @@ public abstract class FileReader {
                 + " expected.");
       }
 
-      int samplesCount = table.rowCount();
-      if (sampleSize < 0 || samplesCount < sampleSize) {
+      rowsSeen++;
+      if (sampleSize < 0 || rowsSeen <= sampleSize) {
         addValuesToColumns(table, columnIndexes, nextLine, parserMap, rowNumber, -1);
       } else {
-        // find a row index to replace
-        int randomIndex = random.nextInt(samplesCount + 1);
-        // replace index if it is smaller than numSamples, otherwise ignore it.
+        long randomIndex = nextSampleIndex(random, rowsSeen);
         if (randomIndex < sampleSize) {
-          addValuesToColumns(table, columnIndexes, nextLine, parserMap, rowNumber, randomIndex);
+          addValuesToColumns(
+              table, columnIndexes, nextLine, parserMap, rowNumber, (int) randomIndex);
         }
+      }
+    }
+  }
+
+  private static long nextSampleIndex(Random random, long bound) {
+    if (bound <= Integer.MAX_VALUE) {
+      return random.nextInt((int) bound);
+    }
+
+    // Java 11 lacks Random.nextLong(bound). Reject the incomplete final block of values.
+    while (true) {
+      long value = random.nextLong() >>> 1;
+      long index = value % bound;
+      if (value - index <= Long.MAX_VALUE - (bound - 1)) {
+        return index;
       }
     }
   }
