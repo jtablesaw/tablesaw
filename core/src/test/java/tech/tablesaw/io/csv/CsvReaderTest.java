@@ -827,6 +827,21 @@ public class CsvReaderTest {
   }
 
   @Test
+  public void testReservoirSamplingSkipsInvalidRows() throws IOException {
+    String csv = "id\n1\n2\n3\n4,bad\n4\n5\n6\n7\n8\n9\n10\n";
+    Table table =
+        Table.read()
+            .csv(
+                CsvReadOptions.builder(new StringReader(csv))
+                    .columnTypes(new ColumnType[] {INTEGER})
+                    .skipRowsWithInvalidColumnCount(true)
+                    .sampleSize(3));
+
+    // Reservoir sampling with seed 0 over the ten valid rows.
+    assertArrayEquals(new int[] {1, 10, 9}, table.intColumn(0).asIntArray());
+  }
+
+  @Test
   public void testReadCsvWithRowSamplingParsingNumbers() throws IOException {
 
     StringBuilder csv = new StringBuilder();
