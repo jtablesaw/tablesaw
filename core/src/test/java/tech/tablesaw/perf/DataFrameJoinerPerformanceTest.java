@@ -1,11 +1,13 @@
 package tech.tablesaw.perf;
 
-import static org.junit.jupiter.api.Assertions.assertTimeout;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static tech.tablesaw.joining.JoinType.FULL_OUTER;
 import static tech.tablesaw.joining.JoinType.LEFT_OUTER;
 
-import java.time.Duration;
+import java.lang.management.ManagementFactory;
+import java.lang.management.ThreadMXBean;
 import java.util.*;
+import java.util.function.Supplier;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
@@ -37,6 +39,61 @@ public class DataFrameJoinerPerformanceTest {
     customers = createCustomersTable(CUSTOMER_COUNT);
     orders = createOrdersTable(ORDER_COUNT, CUSTOMER_COUNT);
     addFillerColumns(customers, orders, CUSTOMER_FILL_COL_COUNT, ORDER_FILL_COL_COUNT);
+    warmUp();
+  }
+
+  /**
+   * Asserts that the join takes less than {@link #TIME_OUT_MILLIES} of CPU time on the current
+   * thread (the join runs on this thread). Unlike wall-clock time, CPU time does not count the time
+   * the thread waits for a CPU, so a busy or CPU-limited machine does not fail the test. Falls back
+   * to wall-clock time if the JVM cannot measure thread CPU time.
+   */
+  private static void assertJoinTime(Supplier<Table> join) {
+    ThreadMXBean threads = ManagementFactory.getThreadMXBean();
+    boolean cpuTime = threads.isCurrentThreadCpuTimeSupported() && threads.isThreadCpuTimeEnabled();
+    long start = cpuTime ? threads.getCurrentThreadCpuTime() : System.nanoTime();
+    join.get();
+    long end = cpuTime ? threads.getCurrentThreadCpuTime() : System.nanoTime();
+    long millis = (end - start) / 1_000_000;
+    assertTrue(
+        millis < TIME_OUT_MILLIES,
+        () ->
+            "join took "
+                + millis
+                + " ms of "
+                + (cpuTime ? "CPU" : "wall-clock")
+                + " time, limit "
+                + TIME_OUT_MILLIES
+                + " ms");
+  }
+
+  /**
+   * Runs each kind of join once, untimed, so that the timed joins below measure the join itself
+   * rather than class loading and JIT compilation of the join code, which can take longer than the
+   * time limit on its own when a test of this class runs first (or alone) on a slow machine.
+   */
+  private static void warmUp() {
+    customers.joinOn("customerId").with(orders).allowDuplicateColumnNames(true).join();
+    customers.joinOn("customerId", "region").with(orders).allowDuplicateColumnNames(true).join();
+    orders.joinOn("customerId").with(customers).allowDuplicateColumnNames(true).join();
+    orders
+        .joinOn("customerId")
+        .with(customers)
+        .type(LEFT_OUTER)
+        .allowDuplicateColumnNames(true)
+        .join();
+    customers
+        .joinOn("customerId")
+        .with(orders)
+        .type(LEFT_OUTER)
+        .allowDuplicateColumnNames(true)
+        .join();
+    customers
+        .joinOn("customerId")
+        .with(orders)
+        .type(FULL_OUTER)
+        .allowDuplicateColumnNames(true)
+        .join();
   }
 
   private static void addFillerColumn(Table table, int numberColumnsToAdd, String prefix) {
@@ -88,15 +145,13 @@ public class DataFrameJoinerPerformanceTest {
 
   @Test
   public void innerJoinCustomersFirst() {
-    assertTimeout(
-        Duration.ofMillis(TIME_OUT_MILLIES),
+    assertJoinTime(
         () -> customers.joinOn("customerId").with(orders).allowDuplicateColumnNames(true).join());
   }
 
   @Test
   public void innerJoinCustomersFirst2() {
-    assertTimeout(
-        Duration.ofMillis(TIME_OUT_MILLIES),
+    assertJoinTime(
         () ->
             customers
                 .joinOn("customerId", "region")
@@ -107,15 +162,13 @@ public class DataFrameJoinerPerformanceTest {
 
   @Test
   public void innerJoinOrdersFirst() {
-    assertTimeout(
-        Duration.ofMillis(TIME_OUT_MILLIES),
+    assertJoinTime(
         () -> orders.joinOn("customerId").with(customers).allowDuplicateColumnNames(true).join());
   }
 
   @Test
   public void leftOuterOrdersFirst() {
-    assertTimeout(
-        Duration.ofMillis(TIME_OUT_MILLIES),
+    assertJoinTime(
         () ->
             orders
                 .joinOn("customerId")
@@ -127,8 +180,7 @@ public class DataFrameJoinerPerformanceTest {
 
   @Test
   public void leftOuterCustomersFirst() {
-    assertTimeout(
-        Duration.ofMillis(TIME_OUT_MILLIES),
+    assertJoinTime(
         () ->
             customers
                 .joinOn("customerId")
@@ -140,8 +192,7 @@ public class DataFrameJoinerPerformanceTest {
 
   @Test
   public void fullOuterJoin() {
-    assertTimeout(
-        Duration.ofMillis(TIME_OUT_MILLIES),
+    assertJoinTime(
         () ->
             customers
                 .joinOn("customerId")

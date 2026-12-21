@@ -96,6 +96,8 @@ public class SliceBugTests {
             + "price INTEGER"
             + ");";
     Statement statement = connection.createStatement();
+    // the in-memory database outlives this test (DB_CLOSE_DELAY=-1): drop an earlier run's table
+    statement.executeUpdate("DROP TABLE IF EXISTS country_sales");
     statement.executeUpdate(create);
 
     PreparedStatement preparedStatement =
