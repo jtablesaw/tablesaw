@@ -115,6 +115,18 @@ Table t = Table.read().usingOptions(CsvReadOptions
 
 In this example, the first and last columns are not loaded.
 
+##### Specifying the types of only some columns
+
+If only one or two columns are guessed wrong, you don't have to list them all. Pass a map from column name to type to `columnTypesPartial()`, and the columns that aren't in the map are still detected as usual. A typical case is an identifier like a zip code, which would otherwise be read as a number and lose its leading zeros:
+
+```Java
+Table t = Table.read().usingOptions(CsvReadOptions
+    .builder("myFile.csv")
+    .columnTypesPartial(Map.of("zipcode", STRING)));
+```
+
+The names must match the header exactly, including case, and names that aren't in the file are ignored. `SKIP` works in the map too. If a rule fits better than a list of names, `columnTypesPartial()` also accepts a `Function<String, Optional<ColumnType>>` that returns `Optional.empty()` for the columns to detect. The column types can only be set once per builder, so `columnTypes()` and `columnTypesPartial()` can't be combined.
+
 #### Handling Missing data
 
 Tablesaw has a predefined set of strings that it interprets as missing data when reading from a CSV file. These are: “NaN”,  “*”, “NA”, “null” and, of course, the empty string “”.
