@@ -306,7 +306,11 @@ public interface NumberMapFunctions {
   default DoubleColumn round() {
     DoubleColumn newColumn = DoubleColumn.create(name() + "[rounded]", size());
     for (int i = 0; i < size(); i++) {
-      newColumn.set(i, Math.round(getDouble(i)));
+      if (isMissing(i)) {
+        newColumn.setMissing(i);
+      } else {
+        newColumn.set(i, Math.round(getDouble(i)));
+      }
     }
     return newColumn;
   }
@@ -319,7 +323,11 @@ public interface NumberMapFunctions {
   default DoubleColumn roundInt() {
     DoubleColumn newColumn = DoubleColumn.create(name() + "[rounded]", size());
     for (int i = 0; i < size(); i++) {
-      newColumn.set(i, (int) Math.round(getDouble(i)));
+      if (isMissing(i)) {
+        newColumn.setMissing(i);
+      } else {
+        newColumn.set(i, (int) Math.round(getDouble(i)));
+      }
     }
     return newColumn;
   }
