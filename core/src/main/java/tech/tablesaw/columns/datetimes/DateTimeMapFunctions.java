@@ -393,6 +393,9 @@ public interface DateTimeMapFunctions extends TemporalMapFunctions<LocalDateTime
     long packedStartDate = pack(start);
     LongColumn numberColumn = LongColumn.create(newColumnName, size());
     for (int i = 0; i < size(); i++) {
+      if (isMissing(i)) {
+        continue;
+      }
       long packedDate = getLongInternal(i);
       long result;
       switch (unit) {

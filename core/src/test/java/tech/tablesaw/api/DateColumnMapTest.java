@@ -1,6 +1,7 @@
 package tech.tablesaw.api;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static tech.tablesaw.columns.dates.PackedLocalDate.asLocalDate;
 import static tech.tablesaw.columns.dates.PackedLocalDate.pack;
 
@@ -63,6 +64,19 @@ public class DateColumnMapTest {
     assertEquals(0, group3.getInt(2));
     assertEquals(0, group3.getInt(3));
     assertEquals(1, group3.getInt(4));
+  }
+
+  @Test
+  public void testTimeWindowKeepsMissingValues() {
+    column1.appendInternal(pack(2020, 1, 1));
+    column1.appendMissing();
+    column1.appendInternal(pack(2020, 1, 8));
+
+    IntColumn group = column1.timeWindow(ChronoUnit.DAYS, 5);
+    assertEquals(3, group.size());
+    assertEquals(0, group.getInt(0));
+    assertTrue(group.isMissing(1));
+    assertEquals(1, group.getInt(2));
   }
 
   @Test
