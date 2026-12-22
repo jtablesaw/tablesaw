@@ -137,4 +137,18 @@ public class DateTimeColumnTest {
     assertEquals("1923-10-20T10:15:30.000", sc.get(0));
     assertEquals(StringColumnType.missingValueIndicator(), sc.get(1));
   }
+
+  @Test
+  public void testMinIgnoresMissingValues() {
+    column1.appendMissing();
+    column1.append(LocalDateTime.of(2001, 1, 1, 0, 0));
+    column1.append(LocalDateTime.of(2000, 1, 1, 0, 0));
+    assertEquals(LocalDateTime.of(2000, 1, 1, 0, 0), column1.min());
+  }
+
+  @Test
+  public void testMinOfOnlyMissingValues() {
+    column1.appendMissing();
+    assertNull(column1.min());
+  }
 }
