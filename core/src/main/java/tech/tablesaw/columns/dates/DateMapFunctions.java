@@ -337,6 +337,9 @@ public interface DateMapFunctions extends Column<LocalDate> {
     int packedStartDate = PackedLocalDate.pack(start);
     IntColumn numberColumn = IntColumn.create(newColumnName, size());
     for (int i = 0; i < size(); i++) {
+      if (isMissing(i)) {
+        continue;
+      }
       int packedDate = getIntInternal(i);
       int result;
       switch (unit) {
