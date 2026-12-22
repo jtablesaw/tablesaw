@@ -598,19 +598,18 @@ public class DateTimeColumn extends AbstractColumn<DateTimeColumn, LocalDateTime
   /** {@inheritDoc} */
   @Override
   public LocalDateTime min() {
-    long min;
-
-    if (!isEmpty()) {
-      min = getPackedDateTime(0);
-    } else {
+    if (isEmpty()) {
       return null;
     }
+    long min = Long.MAX_VALUE;
+    boolean allMissing = true;
     for (long aData : data) {
       if (DateTimeColumnType.missingValueIndicator() != aData) {
-        min = (min < aData) ? min : aData;
+        min = Math.min(min, aData);
+        allMissing = false;
       }
     }
-    if (Integer.MIN_VALUE == min) {
+    if (allMissing) {
       return null;
     }
     return PackedLocalDateTime.asLocalDateTime(min);
