@@ -15,6 +15,7 @@
 package tech.tablesaw.columns.datetimes;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.common.base.Strings;
 import java.time.LocalDateTime;
@@ -264,6 +265,25 @@ public class DateTimeMapFunctionsTest {
     timeWindows = startCol.timeWindow(ChronoUnit.YEARS, 1);
     assertEquals(0, timeWindows.get(0), 0.0001);
     assertEquals(0, timeWindows.max(), 0.0001);
+  }
+
+  @Test
+  public void testTimeWindowKeepsMissingValues() {
+    LocalDateTime dateTime = LocalDateTime.of(2020, 1, 1, 0, 0);
+    startCol.append(dateTime);
+    startCol.appendMissing();
+    startCol.append(dateTime.plusDays(7));
+
+    LongColumn days = startCol.timeWindow(ChronoUnit.DAYS, 5);
+    assertEquals(3, days.size());
+    assertEquals(0, days.getLong(0));
+    assertTrue(days.isMissing(1));
+    assertEquals(1, days.getLong(2));
+
+    LongColumn hours = startCol.timeWindow(ChronoUnit.HOURS, 24);
+    assertEquals(0, hours.getLong(0));
+    assertTrue(hours.isMissing(1));
+    assertEquals(7, hours.getLong(2));
   }
 
   @Test
