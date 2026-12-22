@@ -344,20 +344,23 @@ public interface TimeMapFunctions extends Column<LocalTime> {
     int packedStartTime = PackedLocalTime.pack(start);
     DoubleColumn numberColumn = DoubleColumn.create(newColumnName, size());
     for (int i = 0; i < size(); i++) {
+      if (isMissing(i)) {
+        continue;
+      }
       int packedTime = getIntInternal(i);
       int result;
       switch (unit) {
         case HOURS:
           result = PackedLocalTime.hoursUntil(packedTime, packedStartTime) / n;
-          numberColumn.append(result);
+          numberColumn.set(i, result);
           break;
         case MINUTES:
           result = PackedLocalTime.minutesUntil(packedTime, packedStartTime) / n;
-          numberColumn.append(result);
+          numberColumn.set(i, result);
           break;
         case SECONDS:
           result = PackedLocalTime.secondsUntil(packedTime, packedStartTime) / n;
-          numberColumn.append(result);
+          numberColumn.set(i, result);
           break;
         default:
           throw new UnsupportedTemporalTypeException(
