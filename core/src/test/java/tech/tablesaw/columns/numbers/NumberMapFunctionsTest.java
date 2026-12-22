@@ -2,6 +2,7 @@ package tech.tablesaw.columns.numbers;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.apache.commons.lang3.RandomUtils;
 import org.junit.jupiter.api.Test;
@@ -198,6 +199,15 @@ public class NumberMapFunctionsTest {
   }
 
   @Test
+  public void testRoundIntKeepsMissingValues() {
+    DoubleColumn doubles = DoubleColumn.create("doubles", 1.6, Double.NaN, -2.4);
+    DoubleColumn rounded = doubles.roundInt();
+    assertEquals(2, rounded.get(0), 0.0001);
+    assertTrue(rounded.isMissing(1));
+    assertEquals(-2, rounded.get(2), 0.0001);
+  }
+
+  @Test
   public void testMod() {
     double[] values = {4, 1, 1, 2, 2};
     double[] values2 = {4, 1, 1, 2, 2};
@@ -265,6 +275,19 @@ public class NumberMapFunctionsTest {
     }
     DoubleColumn newDoubles = doubles.round();
     assertFalse(newDoubles.isEmpty());
+  }
+
+  @Test
+  public void testRoundKeepsMissingValues() {
+    DoubleColumn doubles = DoubleColumn.create("doubles", 1.6, Double.NaN, -2.4);
+    DoubleColumn rounded = doubles.round();
+    assertEquals(2, rounded.get(0), 0.0001);
+    assertTrue(rounded.isMissing(1));
+    assertEquals(-2, rounded.get(2), 0.0001);
+
+    IntColumn ints = IntColumn.create("ints", 3, IntColumnType.missingValueIndicator());
+    assertEquals(3, ints.round().get(0), 0.0001);
+    assertTrue(ints.round().isMissing(1));
   }
 
   @Test
