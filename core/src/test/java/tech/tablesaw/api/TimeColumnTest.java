@@ -450,6 +450,21 @@ public class TimeColumnTest {
     assertThrows(IllegalArgumentException.class, () -> column1.appendObj(new Object()));
   }
 
+  @Test
+  public void testTimeWindow() {
+    column1.append(LocalTime.of(10, 0));
+    column1.append(LocalTime.of(10, 20));
+    column1.appendMissing();
+    column1.append(LocalTime.of(11, 5));
+
+    DoubleColumn window = column1.timeWindow(ChronoUnit.MINUTES, 15);
+    assertEquals(column1.size(), window.size());
+    assertEquals(0, window.getDouble(0));
+    assertEquals(1, window.getDouble(1));
+    assertTrue(window.isMissing(2));
+    assertEquals(4, window.getDouble(3));
+  }
+
   private void assertMinAndMaxEquals(int expected, IntColumn numberColumn) {
     assertEquals(expected, (int) numberColumn.min());
     assertEquals(expected, (int) numberColumn.max());
