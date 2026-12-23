@@ -218,7 +218,11 @@ public class BooleanColumn extends AbstractColumn<BooleanColumn, Boolean>
     table.addColumns(countColumn);
 
     for (Map.Entry<Byte, Integer> entry : counts.byte2IntEntrySet()) {
-      label.append(entry.getKey() == 1 ? "true" : "false");
+      if (entry.getKey() == BooleanColumnType.MISSING_VALUE) {
+        label.append("Missing");
+      } else {
+        label.append(entry.getKey() == BooleanColumnType.BYTE_TRUE ? "true" : "false");
+      }
       countColumn.append(entry.getValue());
     }
     return table;
