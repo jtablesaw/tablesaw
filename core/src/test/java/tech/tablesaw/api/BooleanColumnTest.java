@@ -277,6 +277,18 @@ public class BooleanColumnTest {
   }
 
   @Test
+  public void testSummaryWithMissingValues() {
+    column.appendMissing();
+    Table summary = column.summary();
+    assertEquals(3, summary.rowCount());
+    StringColumn value = summary.stringColumn("Value");
+    DoubleColumn count = summary.doubleColumn("Count");
+    assertEquals(5, count.where(value.isEqualTo("false")).sum());
+    assertEquals(2, count.where(value.isEqualTo("true")).sum());
+    assertEquals(1, count.where(value.isEqualTo("Missing")).sum());
+  }
+
+  @Test
   public void testCountUnique() {
     int result = column.countUnique();
     assertEquals(2, result);
