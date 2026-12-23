@@ -171,6 +171,15 @@ class AggregateFunctionsTest {
   }
 
   @Test
+  void testGroupBySummarizedColumn() {
+    StringColumn who = table.stringColumn("who");
+    Table expected = table.summarize("who", AggregateFunctions.count).by(who);
+    Table result = table.summarize("who", AggregateFunctions.count).groupBy(who).apply();
+    assertEquals(6, result.rowCount());
+    assertEquals(expected.print(), result.print());
+  }
+
+  @Test
   void testBooleanAggregateFunctions() {
     boolean[] values = {true, false};
     BooleanColumn bc = BooleanColumn.create("test", values);
