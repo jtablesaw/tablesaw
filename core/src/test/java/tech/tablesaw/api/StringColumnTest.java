@@ -608,6 +608,14 @@ class StringColumnTest {
   }
 
   @Test
+  void concatenateNothing() {
+    StringColumn wordColumn = StringColumn.create("words", "foo", "bar");
+    StringColumn result = wordColumn.concatenate(new Object[0]);
+    assertEquals("foo", result.get(0));
+    assertEquals("bar", result.get(1));
+  }
+
+  @Test
   void asDoubleColumn() {
     String[] words = {"foo", "bar", "larry", "foo", "lion", "ben", "tiger", "bar"};
     StringColumn wordColumn = StringColumn.create("words", words);
