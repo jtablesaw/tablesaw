@@ -600,6 +600,14 @@ class StringColumnTest {
   }
 
   @Test
+  void concatenateSeveralStrings() {
+    StringColumn wordColumn = StringColumn.create("words", "foo", "bar");
+    StringColumn result = wordColumn.concatenate("-", 1, "!");
+    assertEquals("foo-1!", result.get(0));
+    assertEquals("bar-1!", result.get(1));
+  }
+
+  @Test
   void asDoubleColumn() {
     String[] words = {"foo", "bar", "larry", "foo", "lion", "ben", "tiger", "bar"};
     StringColumn wordColumn = StringColumn.create("words", words);
