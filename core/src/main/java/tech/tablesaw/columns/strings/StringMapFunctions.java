@@ -340,9 +340,11 @@ public interface StringMapFunctions {
   default StringColumn concatenate(Object... stringsToAppend) {
     StringColumn newColumn = StringColumn.create(name() + "[append]", this.size());
     for (int r = 0; r < size(); r++) {
+      StringBuilder s = new StringBuilder(getString(r));
       for (Object o : stringsToAppend) {
-        newColumn.set(r, getString(r) + o);
+        s.append(o);
       }
+      newColumn.set(r, s.toString());
     }
     return newColumn;
   }
