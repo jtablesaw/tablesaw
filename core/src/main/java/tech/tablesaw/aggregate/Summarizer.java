@@ -272,8 +272,8 @@ public class Summarizer {
       Column<?> c = columns[i];
       if (!temp.containsColumn(c)) {
         temp.addColumns(c);
-        groupColumnNames[i] = c.name();
       }
+      groupColumnNames[i] = c.name();
     }
     return this;
   }
