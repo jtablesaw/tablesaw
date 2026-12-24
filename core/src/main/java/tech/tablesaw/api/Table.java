@@ -15,8 +15,8 @@
 package tech.tablesaw.api;
 
 import static java.util.stream.Collectors.toList;
-import static tech.tablesaw.aggregate.AggregateFunctions.count;
 import static tech.tablesaw.aggregate.AggregateFunctions.countMissing;
+import static tech.tablesaw.aggregate.AggregateFunctions.countWithMissing;
 import static tech.tablesaw.api.QuerySupport.not;
 import static tech.tablesaw.selection.Selection.selectNRowsAtRandom;
 
@@ -1396,7 +1396,7 @@ public class Table extends Relation implements Iterable<Row> {
    *     does not * implement categorical
    */
   public Table countBy(String... categoricalColumnNames) {
-    Table t = summarize(column(0).name(), count).by(categoricalColumnNames);
+    Table t = summarize(column(0).name(), countWithMissing).by(categoricalColumnNames);
     t.column(t.columnCount() - 1).setName("Count");
     t.replaceColumn("Count", (t.doubleColumn("Count").asIntColumn()));
     return t;
