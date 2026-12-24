@@ -665,10 +665,10 @@ public class BooleanColumn extends AbstractColumn<BooleanColumn, Boolean>
     return data.iterator();
   }
 
-  /** Returns the values in this column as a BooleanSet instance */
+  /** Returns the non-missing values in this column as a BooleanSet instance */
   public BooleanSet asSet() {
     BooleanSet set = new BooleanOpenHashSet(3);
-    BooleanColumn unique = unique();
+    BooleanColumn unique = unique().removeMissing();
     for (int i = 0; i < unique.size(); i++) {
       set.add((boolean) unique.get(i));
     }

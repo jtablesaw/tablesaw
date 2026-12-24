@@ -16,6 +16,7 @@ package tech.tablesaw.api;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import org.junit.jupiter.api.BeforeEach;
@@ -361,5 +362,28 @@ public class BooleanColumnTest {
   /** Returns true if the last item added to the column is true and false otherwise */
   private boolean lastEntry() {
     return column.get(column.size() - 1);
+  }
+
+  @Test
+  public void lagAndLead() {
+    BooleanColumn values = BooleanColumn.create("v", new Boolean[] {true, true, null, false});
+    assertEquals(Arrays.asList(null, true, true, null), values.lag(1).asList());
+    assertEquals(Arrays.asList(true, null, false, null), values.lead(1).asList());
+  }
+
+  @Test
+  public void unique() {
+    assertEquals(Arrays.asList(true), BooleanColumn.create("v", true, true).unique().asList());
+
+    BooleanColumn values = BooleanColumn.create("v", new Boolean[] {true, null, true});
+    assertEquals(2, values.unique().size());
+    assertEquals(1, values.unique().countMissing());
+    assertEquals(Collections.singleton(true), values.asSet());
+  }
+
+  @Test
+  public void isEmptyWithOnlyMissingValues() {
+    assertFalse(BooleanColumn.create("v", 2).isEmpty());
+    assertTrue(BooleanColumn.create("v").isEmpty());
   }
 }
