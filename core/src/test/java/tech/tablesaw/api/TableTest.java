@@ -854,6 +854,17 @@ public class TableTest {
   }
 
   @Test
+  void countByCountsRowsWithMissingValues() {
+    Table people =
+        Table.create(
+            IntColumn.create("age", new Integer[] {30, null, 41, null}),
+            StringColumn.create("city", "Oslo", "Oslo", "Rome", ""));
+    Table result = people.countBy("city");
+    assertEquals(ImmutableList.of("Oslo", "Rome", ""), result.stringColumn("city").asList());
+    assertEquals(ImmutableList.of(2, 1, 1), result.intColumn("Count").asList());
+  }
+
+  @Test
   void dropRangeStarting() {
     Table result = bush.dropRange(20);
     assertEquals(bush.rowCount() - 20, result.rowCount());
