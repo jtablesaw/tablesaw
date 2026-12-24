@@ -36,9 +36,7 @@ public class BitSetBooleanData implements BooleanData {
    */
   public BitSetBooleanData(ByteArrayList values) {
     for (int i = 0; i < values.size(); i++) {
-      if (i == BYTE_TRUE) trueValues.set(i);
-      else if (i == BYTE_FALSE) falseValues.set(i);
-      else if (i == MISSING_VALUE) missingValues.set(i);
+      set(i, values.getByte(i));
     }
   }
 
@@ -181,7 +179,7 @@ public class BitSetBooleanData implements BooleanData {
   /** {@inheritDoc} */
   @Override
   public boolean isEmpty() {
-    return trueValues.isEmpty() && falseValues.isEmpty();
+    return size() == 0;
   }
 
   /** {@inheritDoc} */
