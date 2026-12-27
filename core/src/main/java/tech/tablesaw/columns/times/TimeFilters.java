@@ -1,6 +1,5 @@
 package tech.tablesaw.columns.times;
 
-import static tech.tablesaw.columns.DateAndTimePredicates.isGreaterThan;
 import static tech.tablesaw.columns.DateAndTimePredicates.isLessThan;
 
 import java.time.LocalTime;
@@ -176,7 +175,7 @@ public interface TimeFilters extends Column<LocalTime> {
    * the given column Columnwise isEqualTo.
    */
   default Selection isAfter(TimeColumn column) {
-    return eval(isGreaterThan, column);
+    return eval((value, other) -> isLessThan.test(other, value), column);
   }
 
   /**

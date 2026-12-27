@@ -14,6 +14,7 @@
 
 package tech.tablesaw.columns.times;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -293,5 +294,19 @@ public class LocalTimeFilterTest {
   private void fillColumn() {
     column1.appendCell("07:04:02");
     column1.appendCell("10:15:30");
+  }
+
+  @Test
+  public void missingValuesAreNotBeforeOrAfterAnything() {
+    LocalTime early = LocalTime.of(9, 0);
+    LocalTime late = LocalTime.of(15, 0);
+    TimeColumn column = TimeColumn.create("test", early, late, null, late, null);
+    TimeColumn other = TimeColumn.create("other", late, early, early, null, null);
+
+    assertArrayEquals(new int[] {0}, column.isBefore(late).toArray());
+    assertArrayEquals(new int[] {0}, column.isOnOrBefore(early).toArray());
+    assertArrayEquals(new int[] {0}, column.isBeforeNoon().toArray());
+    assertArrayEquals(new int[] {0}, column.isBefore(other).toArray());
+    assertArrayEquals(new int[] {1}, column.isAfter(other).toArray());
   }
 }

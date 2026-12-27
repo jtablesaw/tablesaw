@@ -47,23 +47,11 @@ public interface DateTimeFilters
   }
 
   default Selection isAfter(DateTimeColumn column) {
-    Selection results = new BitmapBackedSelection();
-    for (int i = 0; i < size(); i++) {
-      if (getLongInternal(i) > column.getLongInternal(i)) {
-        results.add(i);
-      }
-    }
-    return results;
+    return eval((value, other) -> isLessThan.test(other, value), column);
   }
 
   default Selection isBefore(DateTimeColumn column) {
-    Selection results = new BitmapBackedSelection();
-    for (int i = 0; i < size(); i++) {
-      if (getLongInternal(i) < column.getLongInternal(i)) {
-        results.add(i);
-      }
-    }
-    return results;
+    return eval(isLessThan, column);
   }
 
   default Selection isEqualTo(LocalDateTime value) {
@@ -92,13 +80,11 @@ public interface DateTimeFilters
   }
 
   default Selection isOnOrAfter(DateTimeColumn column) {
-    Selection results = Selection.withRange(0, size());
-    return results.andNot(isBefore(column));
+    return eval((value, other) -> isLessThanOrEqualTo.test(other, value), column);
   }
 
   default Selection isOnOrBefore(DateTimeColumn column) {
-    Selection results = Selection.withRange(0, size());
-    return results.andNot(isAfter(column));
+    return eval(isLessThanOrEqualTo, column);
   }
 
   default Selection isMonday() {

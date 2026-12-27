@@ -38,11 +38,14 @@ public class DateAndTimePredicates {
   public static final IntBiPredicate isGreaterThanOrEqualTo =
       (valueToTest, valueToCompareAgainst) -> valueToTest >= valueToCompareAgainst;
 
+  // The missing value indicator is lower than any other value, so it has to be excluded here
   public static final IntBiPredicate isLessThan =
-      (valueToTest, valueToCompareAgainst) -> valueToTest < valueToCompareAgainst;
+      (valueToTest, valueToCompareAgainst) ->
+          isNotMissing.test(valueToTest) && valueToTest < valueToCompareAgainst;
 
   public static final IntBiPredicate isLessThanOrEqualTo =
-      (valueToTest, valueToCompareAgainst) -> valueToTest <= valueToCompareAgainst;
+      (valueToTest, valueToCompareAgainst) ->
+          isNotMissing.test(valueToTest) && valueToTest <= valueToCompareAgainst;
 
   public static final IntBiPredicate isEqualTo =
       (valueToTest, valueToCompareAgainst) -> valueToTest == valueToCompareAgainst;

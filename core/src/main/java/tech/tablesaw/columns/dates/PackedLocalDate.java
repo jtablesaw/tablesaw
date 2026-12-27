@@ -246,8 +246,8 @@ public class PackedLocalDate {
   }
 
   public static boolean isDayOfWeek(int packedDate, DayOfWeek dayOfWeek) {
-    DayOfWeek dow = getDayOfWeek(packedDate);
-    return dayOfWeek.equals(dow);
+    return packedDate != DateColumnType.missingValueIndicator()
+        && getDayOfWeek(packedDate).equals(dayOfWeek);
   }
 
   public static boolean isSunday(int packedDate) {

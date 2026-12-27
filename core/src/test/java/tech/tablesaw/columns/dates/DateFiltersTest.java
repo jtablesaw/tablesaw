@@ -14,6 +14,7 @@
 
 package tech.tablesaw.columns.dates;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -330,5 +331,26 @@ public class DateFiltersTest {
     assertTrue(t.dateColumn("test").isNotEqualTo(before).contains(0));
     assertFalse(t.dateColumn("test").isNotEqualTo(t.dateColumn("same")).contains(0));
     assertFalse(t.dateColumn("test").isNotEqualTo(same).contains(0));
+  }
+
+  @Test
+  public void missingValuesAreNotBeforeOrAfterAnything() {
+    LocalDate monday = LocalDate.of(2024, 1, 1);
+    LocalDate tuesday = LocalDate.of(2024, 1, 2);
+    DateColumn column = DateColumn.create("test", monday, tuesday, null, tuesday, null);
+    DateColumn other = DateColumn.create("other", tuesday, monday, monday, null, null);
+
+    assertArrayEquals(new int[] {0}, column.isBefore(tuesday).toArray());
+    assertArrayEquals(new int[] {0}, column.isOnOrBefore(monday).toArray());
+    assertArrayEquals(new int[] {0}, column.isBefore(other).toArray());
+    assertArrayEquals(new int[] {0}, column.isOnOrBefore(other).toArray());
+    assertArrayEquals(new int[] {1}, column.isAfter(other).toArray());
+    assertArrayEquals(new int[] {1}, column.isOnOrAfter(other).toArray());
+  }
+
+  @Test
+  public void missingValuesHaveNoDayOfWeek() {
+    DateColumn column = DateColumn.create("test", LocalDate.of(2024, 1, 1), null);
+    assertArrayEquals(new int[] {0}, column.isMonday().toArray());
   }
 }

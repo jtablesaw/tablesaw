@@ -273,33 +273,19 @@ public interface DateFilters extends Column<LocalDate>, DateAndDateTimeFilterSpe
   }
 
   default Selection isOnOrBefore(DateColumn column) {
-    Selection results = Selection.withRange(0, size());
-    return results.andNot(isAfter(column));
+    return eval(isLessThanOrEqualTo, column);
   }
 
   default Selection isOnOrAfter(DateColumn column) {
-    Selection results = Selection.withRange(0, size());
-    return results.andNot(isBefore(column));
+    return eval((value, other) -> isLessThanOrEqualTo.test(other, value), column);
   }
 
   default Selection isAfter(DateColumn column) {
-    Selection results = new BitmapBackedSelection();
-    for (int i = 0; i < size(); i++) {
-      if (getIntInternal(i) > column.getIntInternal(i)) {
-        results.add(i);
-      }
-    }
-    return results;
+    return eval((value, other) -> isLessThan.test(other, value), column);
   }
 
   default Selection isBefore(DateColumn column) {
-    Selection results = new BitmapBackedSelection();
-    for (int i = 0; i < size(); i++) {
-      if (getIntInternal(i) < column.getIntInternal(i)) {
-        results.add(i);
-      }
-    }
-    return results;
+    return eval(isLessThan, column);
   }
 
   @Override

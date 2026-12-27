@@ -41,6 +41,7 @@ class InstantColumnTest {
   void isBefore() {
     assertEquals(0, instanceColumn.isBefore(baselineInst).get(0));
     assertEquals(1, instanceColumn.isBefore(afterInst).get(1));
+    assertArrayEquals(new int[] {0, 1}, instanceColumn.isBefore(afterInst).toArray());
   }
 
   @Test

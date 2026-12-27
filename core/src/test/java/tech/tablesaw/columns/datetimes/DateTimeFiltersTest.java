@@ -14,6 +14,7 @@
 
 package tech.tablesaw.columns.datetimes;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -305,5 +306,20 @@ public class DateTimeFiltersTest {
     assertTrue(t.dateTimeColumn("test").isNotEqualTo(before).contains(0));
     assertFalse(t.dateTimeColumn("test").isNotEqualTo(t.dateTimeColumn("same")).contains(0));
     assertFalse(t.dateTimeColumn("test").isNotEqualTo(same).contains(0));
+  }
+
+  @Test
+  public void missingValuesAreNotBeforeOrAfterAnything() {
+    LocalDateTime early = LocalDateTime.of(2024, 1, 1, 0, 0);
+    LocalDateTime late = LocalDateTime.of(2024, 1, 2, 0, 0);
+    DateTimeColumn column = DateTimeColumn.create("test", early, late, null, late, null);
+    DateTimeColumn other = DateTimeColumn.create("other", late, early, early, null, null);
+
+    assertArrayEquals(new int[] {0}, column.isBefore(late).toArray());
+    assertArrayEquals(new int[] {0}, column.isOnOrBefore(early).toArray());
+    assertArrayEquals(new int[] {0}, column.isBefore(other).toArray());
+    assertArrayEquals(new int[] {0}, column.isOnOrBefore(other).toArray());
+    assertArrayEquals(new int[] {1}, column.isAfter(other).toArray());
+    assertArrayEquals(new int[] {1}, column.isOnOrAfter(other).toArray());
   }
 }

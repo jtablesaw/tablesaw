@@ -14,6 +14,9 @@
 
 package tech.tablesaw.columns.times;
 
+import static tech.tablesaw.columns.DateAndTimePredicates.isLessThan;
+import static tech.tablesaw.columns.DateAndTimePredicates.isLessThanOrEqualTo;
+
 import com.google.common.base.Strings;
 import com.google.common.primitives.Ints;
 import java.time.Duration;
@@ -386,11 +389,11 @@ public class PackedLocalTime {
   }
 
   public static boolean isBefore(int packedTime, int otherPackedTime) {
-    return packedTime < otherPackedTime;
+    return isLessThan.test(packedTime, otherPackedTime);
   }
 
   public static boolean isOnOrBefore(int packedTime, int otherPackedTime) {
-    return packedTime <= otherPackedTime;
+    return isLessThanOrEqualTo.test(packedTime, otherPackedTime);
   }
 
   public static boolean isEqualTo(int packedTime, int otherPackedTime) {
@@ -402,7 +405,7 @@ public class PackedLocalTime {
    * 12:00 NOON is PM and 12 MIDNIGHT is AM
    */
   public static boolean AM(int packedTime) {
-    return packedTime < NOON;
+    return isBefore(packedTime, NOON);
   }
 
   /**

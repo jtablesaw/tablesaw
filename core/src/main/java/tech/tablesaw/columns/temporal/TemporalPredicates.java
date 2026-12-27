@@ -33,11 +33,14 @@ public class TemporalPredicates {
   public static final LongBiPredicate isGreaterThanOrEqualTo =
       (valueToTest, valueToCompareAgainst) -> valueToTest >= valueToCompareAgainst;
 
+  // The missing value indicator is lower than any other value, so it has to be excluded here
   public static final LongBiPredicate isLessThan =
-      (valueToTest, valueToCompareAgainst) -> valueToTest < valueToCompareAgainst;
+      (valueToTest, valueToCompareAgainst) ->
+          isNotMissing.test(valueToTest) && valueToTest < valueToCompareAgainst;
 
   public static final LongBiPredicate isLessThanOrEqualTo =
-      (valueToTest, valueToCompareAgainst) -> valueToTest <= valueToCompareAgainst;
+      (valueToTest, valueToCompareAgainst) ->
+          isNotMissing.test(valueToTest) && valueToTest <= valueToCompareAgainst;
 
   public static final LongBiPredicate isEqualTo =
       (long valueToTest, long valueToCompareAgainst) -> valueToTest == valueToCompareAgainst;
