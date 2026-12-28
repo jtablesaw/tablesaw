@@ -36,7 +36,7 @@ public class InstantColumnType extends AbstractColumnType {
 
   @Override
   public InstantParser customParser(ReadOptions options) {
-    return new InstantParser(this);
+    return new InstantParser(this, options);
   }
 
   public static long missingValueIndicator() {
