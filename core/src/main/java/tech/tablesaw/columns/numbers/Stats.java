@@ -46,11 +46,16 @@ public class Stats {
     this.name = name;
   }
 
-  /** Constructs a Stats object from the given column */
+  /**
+   * Constructs a Stats object from the given column. Missing values are ignored, except in {@link
+   * #n()}
+   */
   public static Stats create(final NumericColumn<?> values) {
     SummaryStatistics summaryStatistics = new SummaryStatistics();
     for (int i = 0; i < values.size(); i++) {
-      summaryStatistics.addValue(values.getDouble(i));
+      if (!values.isMissing(i)) {
+        summaryStatistics.addValue(values.getDouble(i));
+      }
     }
     return getStats(values, summaryStatistics);
   }
@@ -59,7 +64,7 @@ public class Stats {
     Stats stats = new Stats("Column: " + values.name());
     stats.min = summaryStatistics.getMin();
     stats.max = summaryStatistics.getMax();
-    stats.n = summaryStatistics.getN();
+    stats.n = values.size();
     stats.sum = summaryStatistics.getSum();
     stats.variance = summaryStatistics.getVariance();
     stats.populationVariance = summaryStatistics.getPopulationVariance();
@@ -83,7 +88,7 @@ public class Stats {
     return standardDeviation;
   }
 
-  /** Returns the number of values in the data */
+  /** Returns the number of values in the data, including missing values */
   public long n() {
     return n;
   }
