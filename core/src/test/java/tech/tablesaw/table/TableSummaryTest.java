@@ -3,11 +3,13 @@ package tech.tablesaw.table;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.time.LocalDate;
+import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 import tech.tablesaw.TableAssertions;
 import tech.tablesaw.api.BooleanColumn;
 import tech.tablesaw.api.DateColumn;
 import tech.tablesaw.api.DoubleColumn;
+import tech.tablesaw.api.IntColumn;
 import tech.tablesaw.api.StringColumn;
 import tech.tablesaw.api.Table;
 
@@ -53,6 +55,21 @@ public class TableSummaryTest {
             + LINE_END
             + " Std. Dev  |   0.09999999999999998  |   0.1000000000000002  |",
         result.print());
+  }
+
+  @Test
+  public void summaryIgnoresMissingNumbers() {
+    Table testTable =
+        Table.create(
+            "Data",
+            DoubleColumn.create("value1", 1, Double.NaN, 3),
+            IntColumn.create("value2", new Integer[] {1, null, 3}));
+    Table result = testTable.summary();
+    for (String column : new String[] {"value1", "value2"}) {
+      assertEquals(
+          Arrays.asList(3.0, 4.0, 2.0, 1.0, 3.0, 2.0, 2.0, Math.sqrt(2)),
+          result.doubleColumn(column).asList());
+    }
   }
 
   @Test
