@@ -102,7 +102,8 @@ public class SqlResultSetReaderTest {
         assertTrue(numbers.column("NumBigInt").type() instanceof DoubleColumnType);
         assertTrue(numbers.column("NumBigDec").type() instanceof DoubleColumnType);
         assertTrue(numbers.column("NumFloat7_1").type() instanceof FloatColumnType);
-        assertTrue(numbers.column("NumFloat7_7").type() instanceof FloatColumnType);
+        // NUMBER(12, 7) has too many digits for a float
+        assertTrue(numbers.column("NumFloat7_7").type() instanceof DoubleColumnType);
         assertTrue(numbers.column("NumDouble7_8").type() instanceof DoubleColumnType);
         assertTrue(numbers.column("NumDouble7_16").type() instanceof DoubleColumnType);
       }
@@ -126,5 +127,12 @@ public class SqlResultSetReaderTest {
   @Test
   public void invalidPrecision() {
     assertEquals(ColumnType.DOUBLE, SqlResultSetReader.getColumnType(Types.NUMERIC, 0, 0));
+  }
+
+  @Test
+  public void decimalsThatDoNotFitInAFloat() {
+    assertEquals(ColumnType.FLOAT, SqlResultSetReader.getColumnType(Types.DECIMAL, 2, 7));
+    assertEquals(ColumnType.DOUBLE, SqlResultSetReader.getColumnType(Types.DECIMAL, 2, 15));
+    assertEquals(ColumnType.DOUBLE, SqlResultSetReader.getColumnType(Types.NUMERIC, -127, 0));
   }
 }

@@ -170,7 +170,8 @@ public class SqlResultSetReader {
           }
         }
       } else { // s is not zero, so a decimal value is expected. First try float, then double
-        if (scale <= 7) {
+        // A float only keeps about 7 digits. The precision is 0 if the driver doesn't know it
+        if (scale <= 7 && precision > 0 && precision <= 7) {
           type = ColumnType.FLOAT;
         } else if (scale <= 16) {
           type = ColumnType.DOUBLE;
