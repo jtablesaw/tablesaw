@@ -1,7 +1,6 @@
 package tech.tablesaw.columns.times;
 
 import java.time.LocalTime;
-import tech.tablesaw.api.ColumnType;
 import tech.tablesaw.api.TimeColumn;
 import tech.tablesaw.columns.AbstractColumnParser;
 import tech.tablesaw.columns.AbstractColumnType;
@@ -11,7 +10,7 @@ public class TimeColumnType extends AbstractColumnType {
 
   public static final int BYTE_SIZE = 4;
 
-  public static final TimeParser DEFAULT_PARSER = new TimeParser(ColumnType.LOCAL_TIME);
+  public static final TimeParser DEFAULT_PARSER = new TimeParser(instance());
 
   private static TimeColumnType INSTANCE;
 

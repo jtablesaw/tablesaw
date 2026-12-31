@@ -11,7 +11,7 @@ public class FloatColumnType extends AbstractColumnType {
   public static final int BYTE_SIZE = 4;
 
   /** Returns the default parser for {@link FloatColumn} */
-  public static final FloatParser DEFAULT_PARSER = new FloatParser(ColumnType.FLOAT);
+  public static final FloatParser DEFAULT_PARSER = new FloatParser(instance());
 
   private static FloatColumnType INSTANCE;
 

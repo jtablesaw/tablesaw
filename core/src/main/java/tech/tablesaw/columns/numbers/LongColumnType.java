@@ -9,7 +9,7 @@ import tech.tablesaw.io.ReadOptions;
 public class LongColumnType extends AbstractColumnType {
 
   /** The default parser for LongColumn */
-  public static final LongParser DEFAULT_PARSER = new LongParser(ColumnType.LONG);
+  public static final LongParser DEFAULT_PARSER = new LongParser(instance());
 
   private static final int BYTE_SIZE = 8;
 

@@ -9,7 +9,7 @@ import tech.tablesaw.io.ReadOptions;
 public class IntColumnType extends AbstractColumnType {
 
   /** The default parser for IntColumn */
-  public static final IntParser DEFAULT_PARSER = new IntParser(ColumnType.INTEGER);
+  public static final IntParser DEFAULT_PARSER = new IntParser(instance());
 
   private static final int BYTE_SIZE = 4;
 

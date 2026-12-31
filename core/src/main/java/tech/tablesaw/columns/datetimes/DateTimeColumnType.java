@@ -1,6 +1,5 @@
 package tech.tablesaw.columns.datetimes;
 
-import tech.tablesaw.api.ColumnType;
 import tech.tablesaw.api.DateTimeColumn;
 import tech.tablesaw.columns.AbstractColumnType;
 import tech.tablesaw.io.ReadOptions;
@@ -9,11 +8,10 @@ public class DateTimeColumnType extends AbstractColumnType {
 
   public static final int BYTE_SIZE = 8;
 
-  public static final DateTimeParser DEFAULT_PARSER =
-      new DateTimeParser(ColumnType.LOCAL_DATE_TIME);
+  public static final DateTimeParser DEFAULT_PARSER = new DateTimeParser(instance());
 
-  private static DateTimeColumnType INSTANCE =
-      new DateTimeColumnType(BYTE_SIZE, "LOCAL_DATE_TIME", "DateTime");
+  // No initial value: instance() may have already set it while this class was being initialized
+  private static DateTimeColumnType INSTANCE;
 
   private DateTimeColumnType(int byteSize, String name, String printerFriendlyName) {
     super(byteSize, name, printerFriendlyName);

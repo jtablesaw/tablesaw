@@ -11,9 +11,10 @@ public class DoubleColumnType extends AbstractColumnType {
   private static final int BYTE_SIZE = 8;
 
   /** Returns the default parser for DoubleColumn */
-  public static final DoubleParser DEFAULT_PARSER = new DoubleParser(ColumnType.DOUBLE);
+  public static final DoubleParser DEFAULT_PARSER = new DoubleParser(instance());
 
-  private static DoubleColumnType INSTANCE = new DoubleColumnType(BYTE_SIZE, "DOUBLE", "Double");
+  // No initial value: instance() may have already set it while this class was being initialized
+  private static DoubleColumnType INSTANCE;
 
   /** Returns the singleton instance of DoubleColumnType */
   public static DoubleColumnType instance() {

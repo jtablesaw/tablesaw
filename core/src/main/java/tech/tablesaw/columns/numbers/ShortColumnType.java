@@ -6,7 +6,7 @@ import tech.tablesaw.io.ReadOptions;
 
 public class ShortColumnType extends AbstractColumnType {
 
-  public static final ShortParser DEFAULT_PARSER = new ShortParser(ShortColumnType.INSTANCE);
+  public static final ShortParser DEFAULT_PARSER = new ShortParser(instance());
 
   private static final int BYTE_SIZE = 2;
 
