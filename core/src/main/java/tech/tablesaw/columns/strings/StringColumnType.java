@@ -1,6 +1,5 @@
 package tech.tablesaw.columns.strings;
 
-import tech.tablesaw.api.ColumnType;
 import tech.tablesaw.api.StringColumn;
 import tech.tablesaw.columns.AbstractColumnType;
 import tech.tablesaw.io.ReadOptions;
@@ -8,7 +7,7 @@ import tech.tablesaw.io.ReadOptions;
 public class StringColumnType extends AbstractColumnType {
 
   public static final int BYTE_SIZE = 4;
-  public static final StringParser DEFAULT_PARSER = new StringParser(ColumnType.STRING);
+  public static final StringParser DEFAULT_PARSER = new StringParser(instance());
 
   private static StringColumnType INSTANCE;
 

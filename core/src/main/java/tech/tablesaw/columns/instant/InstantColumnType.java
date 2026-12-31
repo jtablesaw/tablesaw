@@ -1,6 +1,5 @@
 package tech.tablesaw.columns.instant;
 
-import tech.tablesaw.api.ColumnType;
 import tech.tablesaw.api.InstantColumn;
 import tech.tablesaw.columns.AbstractColumnType;
 import tech.tablesaw.io.ReadOptions;
@@ -9,10 +8,10 @@ public class InstantColumnType extends AbstractColumnType {
 
   public static final int BYTE_SIZE = 8;
 
-  public static final InstantParser DEFAULT_PARSER = new InstantParser(ColumnType.INSTANT);
+  public static final InstantParser DEFAULT_PARSER = new InstantParser(instance());
 
-  private static InstantColumnType INSTANCE =
-      new InstantColumnType(BYTE_SIZE, "INSTANT", "Instant");
+  // No initial value: instance() may have already set it while this class was being initialized
+  private static InstantColumnType INSTANCE;
 
   private InstantColumnType(int byteSize, String name, String printerFriendlyName) {
     super(byteSize, name, printerFriendlyName);

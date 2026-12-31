@@ -1,7 +1,6 @@
 package tech.tablesaw.columns.dates;
 
 import java.time.LocalDate;
-import tech.tablesaw.api.ColumnType;
 import tech.tablesaw.api.DateColumn;
 import tech.tablesaw.columns.AbstractColumnParser;
 import tech.tablesaw.columns.AbstractColumnType;
@@ -10,7 +9,7 @@ import tech.tablesaw.io.ReadOptions;
 public class DateColumnType extends AbstractColumnType {
 
   public static final int BYTE_SIZE = 4;
-  public static final DateParser DEFAULT_PARSER = new DateParser(ColumnType.LOCAL_DATE);
+  public static final DateParser DEFAULT_PARSER = new DateParser(instance());
 
   private static DateColumnType INSTANCE;
 

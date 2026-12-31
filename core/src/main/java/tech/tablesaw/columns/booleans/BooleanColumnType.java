@@ -1,13 +1,12 @@
 package tech.tablesaw.columns.booleans;
 
 import tech.tablesaw.api.BooleanColumn;
-import tech.tablesaw.api.ColumnType;
 import tech.tablesaw.columns.AbstractColumnType;
 import tech.tablesaw.io.ReadOptions;
 
 public class BooleanColumnType extends AbstractColumnType {
 
-  public static final BooleanParser DEFAULT_PARSER = new BooleanParser(ColumnType.BOOLEAN);
+  public static final BooleanParser DEFAULT_PARSER = new BooleanParser(instance());
 
   public static final byte MISSING_VALUE = (Byte) missingValueIndicator();
 
