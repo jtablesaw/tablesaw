@@ -28,6 +28,12 @@ public abstract class AbstractColumn<C extends Column<T>, T> implements Column<T
 
   public static final int DEFAULT_ARRAY_SIZE = 128;
 
+  static {
+    // ColumnType and the classes that implement it need each other to be initialized. If two
+    // threads start with different ones, they block each other, so always start with ColumnType
+    ColumnType.values();
+  }
+
   private String name;
 
   private final ColumnType type;

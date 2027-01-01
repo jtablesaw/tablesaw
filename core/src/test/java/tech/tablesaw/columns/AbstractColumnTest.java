@@ -2,10 +2,23 @@ package tech.tablesaw.columns;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
+import java.io.File;
+import java.net.URL;
+import java.net.URLClassLoader;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import tech.tablesaw.api.DateColumn;
 import tech.tablesaw.api.DoubleColumn;
+import tech.tablesaw.api.StringColumn;
 import tech.tablesaw.api.Table;
 import tech.tablesaw.columns.numbers.DoubleColumnType;
 
@@ -58,5 +71,40 @@ public class AbstractColumnTest {
     dc1.forEach(localDate -> dc2.append(localDate.plusDays(100)));
 
     assertEquals(dc1.get(0).plusDays(100), dc2.get(0));
+  }
+
+  @Test
+  void columnsOfDifferentTypesCanBeCreatedAtTheSameTime() throws Exception {
+    List<URL> urls = new ArrayList<>();
+    for (String path : System.getProperty("java.class.path").split(File.pathSeparator)) {
+      urls.add(new File(path).toURI().toURL());
+    }
+    ExecutorService executor =
+        Executors.newCachedThreadPool(
+            task -> {
+              Thread thread = new Thread(task);
+              thread.setDaemon(true);
+              return thread;
+            });
+    // Only the first use of the classes matters, so each try loads them again
+    for (int i = 0; i < 10; i++) {
+      ClassLoader loader =
+          new URLClassLoader(urls.toArray(new URL[0]), ClassLoader.getPlatformClassLoader());
+      CyclicBarrier start = new CyclicBarrier(2);
+      List<Future<Object>> columns = new ArrayList<>();
+      for (Class<?> type : Arrays.asList(StringColumn.class, DoubleColumn.class)) {
+        columns.add(
+            executor.submit(
+                () -> {
+                  start.await();
+                  Class<?> column = Class.forName(type.getName(), true, loader);
+                  return column.getMethod("create", String.class).invoke(null, "name");
+                }));
+      }
+      for (Future<Object> column : columns) {
+        assertNotNull(column.get(20, TimeUnit.SECONDS));
+      }
+    }
+    executor.shutdown();
   }
 }
