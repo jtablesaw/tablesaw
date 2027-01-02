@@ -3,6 +3,7 @@ package tech.tablesaw.columns.numbers;
 import com.google.common.collect.Lists;
 import java.text.NumberFormat;
 import java.text.ParseException;
+import java.util.Locale;
 import tech.tablesaw.api.ColumnType;
 import tech.tablesaw.columns.AbstractColumnParser;
 import tech.tablesaw.io.ReadOptions;
@@ -27,8 +28,10 @@ public class DoubleParser extends AbstractColumnParser<Double> {
     }
     try {
       if (isPercent(AbstractColumnParser.remove(s, ','))) {
-        s = AbstractColumnParser.remove(s, ',');
-        NumberFormat.getPercentInstance().parse(s);
+        // In many locales the comma is the decimal separator, so only the values without one can be
+        // checked in the same way everywhere
+        Locale locale = s.indexOf(',') < 0 ? Locale.ENGLISH : Locale.getDefault();
+        NumberFormat.getPercentInstance(locale).parse(AbstractColumnParser.remove(s, ','));
       } else {
         Double.parseDouble(AbstractColumnParser.remove(s, ','));
       }

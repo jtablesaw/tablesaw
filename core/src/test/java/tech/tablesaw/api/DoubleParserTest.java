@@ -16,6 +16,7 @@ package tech.tablesaw.api;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.Locale;
 import org.junit.jupiter.api.Test;
 import tech.tablesaw.columns.numbers.DoubleParser;
 
@@ -60,5 +61,19 @@ class DoubleParserTest {
   void testParseDouble2() {
     DoubleParser doubleParser = new DoubleParser(ColumnType.DOUBLE);
     assertEquals(0.012, doubleParser.parseDouble("1.2%"));
+  }
+
+  @Test
+  void percentagesInOtherLocales() {
+    Locale defaultLocale = Locale.getDefault();
+    try {
+      Locale.setDefault(Locale.GERMANY);
+      DoubleParser parser = new DoubleParser(ColumnType.DOUBLE);
+      assertTrue(parser.canParse("9.5%"));
+      assertEquals(0.095, parser.parse("9.5%"));
+      assertFalse(parser.canParse("9,5%"));
+    } finally {
+      Locale.setDefault(defaultLocale);
+    }
   }
 }
